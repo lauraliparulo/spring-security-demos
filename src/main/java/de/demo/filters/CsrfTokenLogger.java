@@ -2,7 +2,8 @@ package de.demo.filters;
 
 import java.io.IOException;
 
-import org.jboss.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.web.csrf.CsrfToken;
 
 import jakarta.servlet.Filter;
@@ -14,7 +15,7 @@ import jakarta.servlet.ServletResponse;
 public class CsrfTokenLogger implements Filter {
 
     private Logger logger =
-            Logger.getLogger(CsrfTokenLogger.class.getName());
+                LoggerFactory.getLogger(CsrfTokenLogger.class);
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {

@@ -2,7 +2,8 @@ package de.demo.filters;
 
 import java.io.IOException;
 
-import org.jboss.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -12,8 +13,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 public class AuthenticationLoggingFilter extends OncePerRequestFilter {
 
-	private final Logger logger =
-            Logger.getLogger(AuthenticationLoggingFilter.class.getName());
+    private static final Logger log =
+            LoggerFactory.getLogger(AuthenticationLoggingFilter.class);
+
 
 	  @Override
 	    protected void doFilterInternal(HttpServletRequest request,

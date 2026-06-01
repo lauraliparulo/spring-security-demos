@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -47,50 +48,64 @@ public class WebAuthorizationSecurityConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
 
 
-		
-		httpSecurity.csrf(csrf -> csrf
-	            .ignoringRequestMatchers("/h2-console/**"))
 
-				.cors(withDefaults())
-				.httpBasic(withDefaults())
-//				.httpBasic(c -> {
-//				c.realmName("OTHER");
-//				c.authenticationEntryPoint(customAuthenticationEntryPoint());
-//			}) 
-				.formLogin().successHandler(authenticationSuccessHandler)
-							.failureHandler(authenticationFailureHandler).and()
-							.exceptionHandling()
- 						       .accessDeniedHandler(accessDeniedHandler()).and()
-				
-				// filters
-//				.addFilterBefore(new RequestValidationFilter(), BasicAuthenticationFilter.class)
-				.addFilterAfter(new AuthenticationLoggingFilter(), BasicAuthenticationFilter.class)
-				.addFilterAfter(new CsrfTokenLogger(),CsrfFilter.class)
-				// requests
-				.authorizeHttpRequests() //
-				.requestMatchers("/login").permitAll()
-				.requestMatchers("/logout").permitAll()
-				.requestMatchers(HttpMethod.POST, "/search").authenticated() //
-				.requestMatchers(HttpMethod.GET, "/api/**").authenticated()//
-				.requestMatchers("/admin").hasRole("ADMIN") //
-				.requestMatchers("/accessdenied").authenticated() //
-				.requestMatchers("/actuator/**").hasRole("ADMIN") 
-				.requestMatchers("/h2-console").hasRole("ADMIN")
-				.requestMatchers("/h2-console/**").hasRole("ADMIN")
-				.requestMatchers("/loginerror").authenticated() 
-				.requestMatchers(HttpMethod.POST, "/delete/**", "/new-video").authenticated() //
-				.anyRequest().authenticated() //
-				;
-				
+		httpSecurity
+	        // ✅ CSRF
+	        .csrf(csrf -> csrf
+	            .ignoringRequestMatchers("/h2-console/**")
+	        )
 
-		// httpSecurity.authorizeHttpRequests().anyRequest().denyAll();
+	        // ✅ CORS
+	        .cors(Customizer.withDefaults())
 
-		// httpSecurity.authorizeHttpRequests().anyRequest().permitAll(
-	
-		
-	//	httpSecurity.sessionManagement().sessionFixation().newSession();
+	        // ✅ HTTP Basic
+	        .httpBasic(Customizer.withDefaults())
+	        /*
+	        .httpBasic(config -> config
+	            .realmName("OTHER")
+	            .authenticationEntryPoint(customAuthenticationEntryPoint())
+	        )
+	        */
 
-		return httpSecurity.build();
+	        // ✅ Form Login
+	        .formLogin(form -> form
+	            .successHandler(authenticationSuccessHandler)
+	            .failureHandler(authenticationFailureHandler)
+	        )
+
+	        // ✅ Exception Handling
+	        .exceptionHandling(ex -> ex
+	            .accessDeniedHandler(accessDeniedHandler())
+	        )
+
+	        // ✅ Filters
+	        .addFilterAfter(new AuthenticationLoggingFilter(), BasicAuthenticationFilter.class)
+	        .addFilterAfter(new CsrfTokenLogger(), CsrfFilter.class)
+	        // .addFilterBefore(new RequestValidationFilter(), BasicAuthenticationFilter.class)
+
+	        // ✅ Authorization
+	        .authorizeHttpRequests(auth -> auth
+
+	            // Public
+	            .requestMatchers("/login", "/logout").permitAll()
+
+	            // Admin
+	            .requestMatchers("/admin", "/actuator/**").hasRole("ADMIN")
+	            .requestMatchers("/h2-console/**").hasRole("ADMIN")
+
+	            // Authenticated endpoints
+	            .requestMatchers(HttpMethod.POST, "/search").authenticated()
+	            .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
+	            .requestMatchers(HttpMethod.POST, "/delete/**", "/new-video").authenticated()
+
+	            // Misc
+	            .requestMatchers("/accessdenied", "/loginerror").authenticated()
+
+	            // Default
+	            .anyRequest().authenticated()
+	        );
+
+	    return httpSecurity.build();
 
 	}
 	
